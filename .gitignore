@@ -1,0 +1,31 @@
+# macOS
+.DS_Store
+
+# Editors
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Quartus
+db/
+incremental_db/
+simulation/
+*.qws
+*.rpt
+*.smsg
+*.summary
+*.qarlog
+*.qdf
+*.qpf.bak
+*.qsf.bak
+
+# Generic generated outputs
+build/
+output_files/
+greybox_tmp/
+*.log
+
+# Generated waveforms / dumps
+*.vcd
