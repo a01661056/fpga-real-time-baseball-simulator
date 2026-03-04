@@ -19,14 +19,14 @@
 #
 # Quartus Prime
 # Version 25.1std.0 Build 1129 10/21/2025 SC Lite Edition
-# Date created = 11:22:40  March 02, 2026
+# Date created = 21:59:20  March 03, 2026
 #
 # -------------------------------------------------------------------------- #
 #
 # Notes:
 #
 # 1) The default values for assignments are stored in the file:
-#		DLP_SP_assignment_defaults.qdf
+#		baseball_integration_assignment_defaults.qdf
 #    If this file doesn't exist, see file:
 #		assignment_defaults.qdf
 #
@@ -39,17 +39,43 @@
 
 set_global_assignment -name FAMILY "MAX 10"
 set_global_assignment -name DEVICE 10M50DAF484C7G
-set_global_assignment -name TOP_LEVEL_ENTITY DLP_SP
+set_global_assignment -name TOP_LEVEL_ENTITY baseball_integration
 set_global_assignment -name ORIGINAL_QUARTUS_VERSION 25.1STD.0
-set_global_assignment -name PROJECT_CREATION_TIME_DATE "11:22:40  MARCH 02, 2026"
+set_global_assignment -name PROJECT_CREATION_TIME_DATE "21:59:20  MARCH 03, 2026"
 set_global_assignment -name LAST_QUARTUS_VERSION "25.1std.0 Lite Edition"
 set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
 set_global_assignment -name MIN_CORE_JUNCTION_TEMP 0
 set_global_assignment -name MAX_CORE_JUNCTION_TEMP 85
 set_global_assignment -name ERROR_CHECK_FREQUENCY_DIVISOR 256
-set_global_assignment -name VHDL_FILE DLP_SP.vhd
+set_global_assignment -name VHDL_FILE game_logic.vhd
+set_global_assignment -name VHDL_FILE frequency.vhd
+set_global_assignment -name VHDL_FILE vga_sync.vhd
+set_global_assignment -name VHDL_FILE vga_renderer.vhd
+set_global_assignment -name VHDL_FILE baseball_integration.vhd
 set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
 set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top
 set_global_assignment -name PARTITION_COLOR 16764057 -section_id Top
-set_global_assignment -name VHDL_FILE frequency.vhd
+set_location_assignment PIN_P11 -to de10_clk
+set_location_assignment PIN_B8 -to reset
+set_location_assignment PIN_A7 -to swing_sensor
+set_location_assignment PIN_C10 -to ready
+set_location_assignment PIN_N2 -to vga_blue[3]
+set_location_assignment PIN_P4 -to vga_blue[2]
+set_location_assignment PIN_T1 -to vga_blue[1]
+set_location_assignment PIN_P1 -to vga_blue[0]
+set_location_assignment PIN_R1 -to vga_green[3]
+set_location_assignment PIN_R2 -to vga_green[2]
+set_location_assignment PIN_T2 -to vga_green[1]
+set_location_assignment PIN_W1 -to vga_green[0]
+set_location_assignment PIN_Y1 -to vga_red[3]
+set_location_assignment PIN_Y2 -to vga_red[2]
+set_location_assignment PIN_V1 -to vga_red[1]
+set_location_assignment PIN_AA1 -to vga_red[0]
+set_location_assignment PIN_N3 -to vga_hsync
+set_location_assignment PIN_N1 -to vga_vsync
+set_location_assignment PIN_A8 -to current_state[0]
+set_location_assignment PIN_A9 -to current_state[1]
+set_location_assignment PIN_A10 -to current_state[2]
+set_location_assignment PIN_B10 -to current_state[3]
+set_location_assignment PIN_D13 -to current_state[4]
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top

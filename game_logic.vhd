@@ -2,12 +2,12 @@ library ieee;
 use ieee.std_logic_1164.all;
 use ieee.numeric_std.all;
 
-entity DLP_SP is
-	generic (approach_ticks: integer := 3;
-				hit_ticks: integer := 1;
-				anim_ticks: integer := 5
+entity game_logic is
+	generic (approach_ticks: integer := 100;
+				hit_ticks: integer := 100;
+				anim_ticks: integer := 100
 				);
-	port (de10_clk: in std_logic;
+	port (clk: in std_logic;
 			reset: in std_logic;
 			ready: in std_logic;
 			swing_sensor: in std_logic;
@@ -17,17 +17,10 @@ entity DLP_SP is
 			win: out std_logic;
 			game_over: out std_logic
 			);
-end DLP_SP;
+end game_logic;
 
-architecture behavior of DLP_SP is
+architecture behavior of game_logic is
 	type state_t is (s0,s1,s2,s3,s4,s5,s6,s7,s8,s9,s10,s11,s12,s13,s14,s15,s16,s17,s18,s19);
-	
-	component frequency is
-		generic(pulse: integer := 25000000);
-		port (fpga_clk: in std_logic;
-				new_clk: out std_logic
-				);
-	end component frequency;
 	
 	signal current_state: state_t := s0;
 	signal next_state: state_t := s0;
@@ -35,12 +28,10 @@ architecture behavior of DLP_SP is
 	signal next_base_count: integer range 0 to 4 := 0;
 	signal strike_count: integer range 0 to 3 := 0;
 	signal next_strike_count: integer range 0 to 3 := 0;
-	signal tick_counter: integer range 0 to 100 := 0;
+	signal tick_counter: integer range 0 to 1000 := 0;
 	signal state_done: std_logic;
-	signal clk: std_logic;
 	
 begin
-	CLOCK_ONE_TENTH: frequency generic map(2500000) port map(de10_clk, clk);
 	
 	process(current_state, tick_counter)
 	begin
@@ -69,7 +60,7 @@ begin
 	
 	process(clk, reset)
 	begin
-		if reset = '1' then
+		if reset = '0' then
 			current_state <= s0;
 			base_count <= 0;
 			strike_count <= 0;
@@ -123,28 +114,28 @@ begin
 				next_state <= s2;
 				
 			when s2 =>
-				if swing_sensor = '1' then
+				if swing_sensor = '0' then
 					next_state <= s15;
 				elsif state_done = '1' then
 					next_state <= s3;
 				end if;
 				
 			when s3 =>
-				if swing_sensor = '1' then
+				if swing_sensor = '0' then
 					next_state <= s15;
 				elsif state_done = '1' then
 					next_state <= s4;
 				end if;
 			
 			when s4 =>
-				if swing_sensor = '1' then
+				if swing_sensor = '0' then
 					next_state <= s16;
 				elsif state_done = '1' then
 					next_state <= s5;
 				end if;
 				
 			when s5 =>
-				if swing_sensor = '1' then
+				if swing_sensor = '0' then
 					if strike_count < 2 then
 						next_strike_count <= strike_count + 1;
 					end if;
@@ -154,42 +145,42 @@ begin
 				end if;
 				
 			when s6 =>
-				if swing_sensor = '1' then
+				if swing_sensor = '0' then
 					next_state <= s17;
 				elsif state_done = '1' then
 					next_state <= s7;
 				end if;
 
 			when s7 =>
-				if swing_sensor = '1' then
+				if swing_sensor = '0' then
 					next_state <= s18;
 				elsif state_done = '1' then
 					next_state <= s8;
 				end if;
 
 			when s8 =>
-				if swing_sensor = '1' then
+				if swing_sensor = '0' then
 					next_state <= s19;
 				elsif state_done = '1' then
 					next_state <= s9;
 				end if;				
 
 			when s9 =>
-				if swing_sensor = '1' then
+				if swing_sensor = '0' then
 					next_state <= s18;
 				elsif state_done = '1' then
 					next_state <= s10;
 				end if;	
 
 			when s10 =>
-				if swing_sensor = '1' then
+				if swing_sensor = '0' then
 					next_state <= s17;
 				elsif state_done = '1' then
 					next_state <= s11;
 				end if;
 
 			when s11 =>
-				if swing_sensor = '1' then
+				if swing_sensor = '0' then
 					if strike_count < 2 then
 						next_strike_count <= strike_count + 1;
 					end if;
@@ -199,21 +190,21 @@ begin
 				end if;
 				
 			when s12 =>
-				if swing_sensor = '1' then
+				if swing_sensor = '0' then
 					next_state <= s16;
 				elsif state_done = '1' then
 					next_state <= s13;
 				end if;
 				
 			when s13 =>
-				if swing_sensor = '1' then
+				if swing_sensor = '0' then
 					next_state <= s15;
 				elsif state_done = '1' then
 					next_state <= s14;
 				end if;
 				
 			when s14 =>
-				if swing_sensor = '1' then
+				if swing_sensor = '0' then
 					next_state <= s15;
 				elsif state_done = '1' then
 					next_state <= s15;

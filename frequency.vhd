@@ -2,7 +2,7 @@ library ieee;
 use ieee.std_logic_1164.all;
 
 entity frequency is
-	generic(pulse: integer := 25000000);
+	generic (pulse: integer := 25000000);
 	port (fpga_clk: in std_logic;
 			new_clk: out std_logic
 			);
