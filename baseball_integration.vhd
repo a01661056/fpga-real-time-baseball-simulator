@@ -3,9 +3,9 @@ use ieee.std_logic_1164.all;
 
 entity baseball_integration is
     port (de10_clk: in std_logic;
+			 de10_clk_10: in std_logic;
           reset: in std_logic;
           ready: in std_logic;
-          swing_sensor: in std_logic;
           vga_hsync: out std_logic;
           vga_vsync: out std_logic;
           vga_red: out std_logic_vector(3 downto 0);
@@ -30,6 +30,8 @@ architecture behavior of baseball_integration is
     signal strikes_s: std_logic_vector(1 downto 0);
     signal win_s: std_logic;
     signal game_over_s: std_logic;
+	 
+	 signal swing_sensor_output: std_logic;
 
 	 component frequency is
 		 generic (pulse: integer := 25000000);
@@ -86,15 +88,23 @@ architecture behavior of baseball_integration is
 			  tx_serial: out std_logic
 		     );
 	 end component uart_tx;
+	 
+	 component swing_sensor is
+		port(clk: in std_logic;
+			  reset: in std_logic;
+			  digital_output: out std_logic
+			  );
+	 end component swing_sensor;
 
 begin
 	GAME_CLOCK: frequency generic map(2500000) port map(de10_clk, clk_game);
 	VGA_CLOCK: frequency generic map(1) port map(de10_clk, clk_25);
 	TX_CLOCK: frequency generic map(2604) port map(de10_clk, clk_tx);
-	GAME: game_logic generic map(100,100,100) port map(clk_game, reset, ready, swing_sensor, state_s, base_s, strikes_s, win_s, game_over_s);
+	GAME: game_logic generic map(100,100,100) port map(clk_game, reset, ready, swing_sensor_output, state_s, base_s, strikes_s, win_s, game_over_s);
 	SYNC: vga_sync port map(clk_25, reset, vga_hsync, vga_vsync, video_on, pixel_x, pixel_y);
 	RENDER: vga_renderer port map(video_on, pixel_x, pixel_y, base_s, strikes_s, win_s, game_over_s, vga_red, vga_green, vga_blue);
 	TX: uart_tx port map(clk_tx, state_s & base_s & strikes_s & win_s & game_over_s, tx_serial);
+	SWING_S: swing_sensor port map(de10_clk_10, not reset, swing_sensor_output);
 	
 	current_state <= state_s;
 end behavior;
