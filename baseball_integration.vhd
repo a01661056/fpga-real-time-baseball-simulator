@@ -11,6 +11,7 @@ entity baseball_integration is
           vga_red: out std_logic_vector(3 downto 0);
           vga_green: out std_logic_vector(3 downto 0);
           vga_blue: out std_logic_vector(3 downto 0);
+			 tx_serial: out std_logic;
 			 -- temp
 			 current_state: out std_logic_vector(4 downto 0)
           );
@@ -19,6 +20,7 @@ end baseball_integration;
 architecture behavior of baseball_integration is
     signal clk_game: std_logic;
     signal clk_25: std_logic;
+	 signal clk_tx: std_logic;
     signal video_on: std_logic;
     signal pixel_x: std_logic_vector(9 downto 0);
     signal pixel_y: std_logic_vector(9 downto 0);
@@ -77,13 +79,22 @@ architecture behavior of baseball_integration is
 				  blue: out std_logic_vector(3 downto 0)
 				 );
 	 end component vga_renderer;
+	 
+	 component uart_tx is
+		port(baud_clk: in  std_logic;
+			  tx_data: in  std_logic_vector(11 downto 0);
+			  tx_serial: out std_logic
+		     );
+	 end component uart_tx;
 
 begin
 	GAME_CLOCK: frequency generic map(2500000) port map(de10_clk, clk_game);
 	VGA_CLOCK: frequency generic map(1) port map(de10_clk, clk_25);
+	TX_CLOCK: frequency generic map(2604) port map(de10_clk, clk_tx);
 	GAME: game_logic generic map(100,100,100) port map(clk_game, reset, ready, swing_sensor, state_s, base_s, strikes_s, win_s, game_over_s);
 	SYNC: vga_sync port map(clk_25, reset, vga_hsync, vga_vsync, video_on, pixel_x, pixel_y);
 	RENDER: vga_renderer port map(video_on, pixel_x, pixel_y, base_s, strikes_s, win_s, game_over_s, vga_red, vga_green, vga_blue);
+	TX: uart_tx port map(clk_tx, state_s & base_s & strikes_s & win_s & game_over_s, tx_serial);
 	
 	current_state <= state_s;
 end behavior;
