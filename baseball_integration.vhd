@@ -100,7 +100,7 @@ begin
 	GAME_CLOCK: frequency generic map(2500000) port map(de10_clk, clk_game);
 	VGA_CLOCK: frequency generic map(1) port map(de10_clk, clk_25);
 	TX_CLOCK: frequency generic map(2604) port map(de10_clk, clk_tx);
-	GAME: game_logic generic map(100,100,100) port map(clk_game, reset, ready, swing_sensor_output, state_s, base_s, strikes_s, win_s, game_over_s);
+	GAME: game_logic generic map(10,10,10) port map(clk_game, reset, not ready, swing_sensor_output, state_s, base_s, strikes_s, win_s, game_over_s);
 	SYNC: vga_sync port map(clk_25, reset, vga_hsync, vga_vsync, video_on, pixel_x, pixel_y);
 	RENDER: vga_renderer port map(video_on, pixel_x, pixel_y, base_s, strikes_s, win_s, game_over_s, vga_red, vga_green, vga_blue);
 	TX: uart_tx port map(clk_tx, state_s & base_s & strikes_s & win_s & game_over_s, tx_serial);
