@@ -29,6 +29,9 @@ architecture behav of swing_sensor is
     signal adc_ch0              : std_logic_vector(11 downto 0);
     signal adc_int              : integer range 0 to 4095;
     signal digital_output_state : std_logic := '0';
+	 
+	 signal raw_prev      : std_logic := '1';
+	 signal hold_counter  : integer range 0 to 1000000 := 0;
 begin
     U0: ADC
         port map (
@@ -47,14 +50,29 @@ begin
     adc_int <= to_integer(unsigned(adc_ch0));
 
     process(clk)
+		  variable raw_next : std_logic;
     begin
         if rising_edge(clk) then
             if adc_int > 2200 then
-                digital_output_state <= '0';
+                raw_next := '1';
             else
-                digital_output_state <= '1';
+                raw_next := '0';
             end if;
-        end if;
+		  
+			   raw_prev <= raw_next;
+			  
+			   if (raw_prev = '1' and raw_next = '0') then
+					 hold_counter <= 1000000;
+			   elsif hold_counter > 0 then
+					 hold_counter <= hold_counter - 1;
+			   end if;
+			  
+			   if (raw_next = '0') or (hold_counter > 0) then
+					 digital_output_state <= '0';
+			   else
+					 digital_output_state <= '1';
+			   end if;
+			end if;
     end process;
 
     digital_output <= digital_output_state;
