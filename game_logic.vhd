@@ -20,7 +20,8 @@ entity game_logic is
 end game_logic;
 
 architecture behavior of game_logic is
-	type state_t is (s0,s1,s2,s3,s4,s5,s6,s7,s8,s9,s10,s11,s12,s13,s14,s15,s16,s17,s18,s19);
+	type state_t is (s0,s1,s2,s3,s4,s5,s6,s7,s8,s9,s10,s11,s12,s13,s14,s15,
+						  s16,s17,s18,s19,s20,s21,s22, s23, s24, s25, s26, s27, s28, s29, s30);
 	
 	signal current_state: state_t := s0;
 	signal next_state: state_t := s0;
@@ -38,17 +39,17 @@ begin
 		state_done <= '0';
 		
 		case current_state is
-			when s2 | s3 =>
+			when s2 | s3 | s4 | s5 | s6 | s7 | s8 | s9 | s10 | s11 | s21 | s22 =>
 				if tick_counter >= approach_ticks - 1 then
 					state_done <= '1';
 				end if;
 			
-			when s4 | s5 | s6 | s7 | s8 | s9 | s10 | s11 | s12 | s13 | s14 =>
+			when s12 | s13 | s14 | s15 | s16 | s17 | s18 | s19 | s20 =>
 				if tick_counter >= hit_ticks - 1 then
 					state_done <= '1';
 				end if;
 			
-			when s16 | s17 | s18 | s19 =>
+			when s25 | s26 | s27 | s28 | s29 =>
 				if tick_counter >= anim_ticks - 1 then
 					state_done <= '1';
 				end if;
@@ -73,17 +74,17 @@ begin
 				tick_counter <= 0;
 			else
 				case current_state is
-					when s2 | s3 =>
+					when s2 | s3 | s4 | s5 | s6 | s7 | s8 | s9 | s10 | s11 | s21 | s22 =>
 						if tick_counter < approach_ticks - 1 then
 							tick_counter <= tick_counter + 1;
 						end if;
 						
-					when s4 | s5 | s6 | s7 | s8 | s9 | s10 | s11 | s12 | s13 | s14 =>
+					when s12 | s13 | s14 | s15 | s16 | s17 | s18 | s19 | s20 =>
 						if tick_counter < hit_ticks - 1 then
 							tick_counter <= tick_counter + 1;
 						end if;
 			
-					when s16 | s17 | s18 | s19 =>
+					when s25 | s26 | s27 | s28 | s29 =>
 						if tick_counter < anim_ticks - 1 then
 							tick_counter <= tick_counter + 1;
 						end if;
@@ -115,140 +116,208 @@ begin
 				
 			when s2 =>
 				if swing_sensor = '0' then
-					next_state <= s15;
+					next_state <= s23;
 				elsif state_done = '1' then
 					next_state <= s3;
 				end if;
 				
 			when s3 =>
 				if swing_sensor = '0' then
-					next_state <= s15;
+					next_state <= s23;
 				elsif state_done = '1' then
 					next_state <= s4;
 				end if;
 			
 			when s4 =>
 				if swing_sensor = '0' then
-					next_state <= s16;
+					next_state <= s23;
 				elsif state_done = '1' then
 					next_state <= s5;
 				end if;
 				
 			when s5 =>
 				if swing_sensor = '0' then
-					if strike_count < 2 then
-						next_strike_count <= strike_count + 1;
-					end if;
-					next_state <= s2;
+					next_state <= s23;
 				elsif state_done = '1' then
 					next_state <= s6;
 				end if;
 				
 			when s6 =>
 				if swing_sensor = '0' then
-					next_state <= s17;
+					next_state <= s23;
 				elsif state_done = '1' then
 					next_state <= s7;
 				end if;
-
+				
 			when s7 =>
 				if swing_sensor = '0' then
-					next_state <= s18;
+					next_state <= s23;
 				elsif state_done = '1' then
 					next_state <= s8;
 				end if;
-
+				
 			when s8 =>
 				if swing_sensor = '0' then
-					next_state <= s19;
+					next_state <= s23;
 				elsif state_done = '1' then
 					next_state <= s9;
-				end if;				
-
+				end if;
+				
 			when s9 =>
 				if swing_sensor = '0' then
-					next_state <= s18;
+					next_state <= s23;
 				elsif state_done = '1' then
 					next_state <= s10;
-				end if;	
-
+				end if;
+				
 			when s10 =>
 				if swing_sensor = '0' then
-					next_state <= s17;
+					next_state <= s23;
 				elsif state_done = '1' then
 					next_state <= s11;
 				end if;
-
+				
 			when s11 =>
 				if swing_sensor = '0' then
-					if strike_count < 2 then
-						next_strike_count <= strike_count + 1;
-					end if;
-					next_state <= s2;
+					next_state <= s23;
 				elsif state_done = '1' then
 					next_state <= s12;
 				end if;
 				
 			when s12 =>
 				if swing_sensor = '0' then
-					next_state <= s16;
+					next_state <= s28;
 				elsif state_done = '1' then
 					next_state <= s13;
 				end if;
 				
 			when s13 =>
 				if swing_sensor = '0' then
-					next_state <= s15;
+					next_state <= s29;
 				elsif state_done = '1' then
 					next_state <= s14;
 				end if;
-				
+
 			when s14 =>
 				if swing_sensor = '0' then
-					next_state <= s15;
+					next_state <= s25;
 				elsif state_done = '1' then
 					next_state <= s15;
 				end if;
-				
+
 			when s15 =>
+				if swing_sensor = '0' then
+					next_state <= s26;
+				elsif state_done = '1' then
+					next_state <= s16;
+				end if;				
+
+			when s16 =>
+				if swing_sensor = '0' then
+					next_state <= s27;
+				elsif state_done = '1' then
+					next_state <= s17;
+				end if;	
+
+			when s17 =>
+				if swing_sensor = '0' then
+					next_state <= s26;
+				elsif state_done = '1' then
+					next_state <= s18;
+				end if;
+
+			when s18 =>
+				if swing_sensor = '0' then
+					next_state <= s25;
+				elsif state_done = '1' then
+					next_state <= s19;
+				end if;
+				
+			when s19 =>
+				if swing_sensor = '0' then
+					next_state <= s29;
+				elsif state_done = '1' then
+					next_state <= s20;
+				end if;
+				
+			when s20 =>
+				if swing_sensor = '0' then
+					next_state <= s28;
+				elsif state_done = '1' then
+					next_state <= s21;
+				end if;
+				
+			when s21 =>
+				if swing_sensor = '0' then
+					next_state <= s23;
+				elsif state_done = '1' then
+					next_state <= s22;
+				end if;
+
+			when s22 =>
+				if swing_sensor = '0' then
+					next_state <= s23;
+				elsif state_done = '1' then
+					next_state <= s23;
+				end if;
+				
+			when s23 =>
 				if strike_count = 2 then
 					next_strike_count <= 3;
-					next_state <= s16;
+					next_state <= s24;
 				else
 					next_strike_count <= strike_count + 1;
 					next_state <= s2;
 				end if;
 				
-			when s16 =>
+			when s24 =>
 				if ready = '1' then
 					next_state <= s1;
 				end if;
 				
-			when s17 =>
+			when s25 =>
 				if state_done = '1' then
 					updated_base := base_count + 1;
 					if updated_base > 3 then
 						next_base_count <= 4;
-						next_state <= s19;
+						next_state <= s30;
 					else
 						next_base_count <= updated_base;
 						next_state <= s2;
 					end if;
 				end if;
 			
-			when s18 =>
+			when s26 =>
 				if state_done = '1' then
 					updated_base := base_count + 2;
 					if updated_base > 3 then
 						next_base_count <= 4;
-						next_state <= s19;
+						next_state <= s30;
 					else
 						next_base_count <= updated_base;
 						next_state <= s2;
 					end if;
 				end if;
+				
+			when s27 =>
+				if state_done = '1' then
+					next_state <= s30;
+				end if;
 			
-			when s19 =>
+			when s28 =>
+				if state_done = '1' then
+					next_state <= s24;
+				end if;
+				
+			when s29 =>
+				if state_done = '1' then
+						if strike_count < 2 then
+							next_strike_count <= strike_count + 1;
+						end if;
+					next_state <= s2;
+				end if;
+				
+			when s30 =>
 				if ready = '1' then
 					next_state <= s1;
 				end if;
@@ -278,12 +347,23 @@ begin
 			when s17 => state <= "10001";
 			when s18 => state <= "10010";
 			when s19 => state <= "10011";
+			when s20 => state <= "10100";
+			when s21 => state <= "10101";
+			when s22 => state <= "10110";
+			when s23 => state <= "10111";
+			when s24 => state <= "11000";
+			when s25 => state <= "11001";
+			when s26 => state <= "11010";
+			when s27 => state <= "11011";
+			when s28 => state <= "11100";
+			when s29 => state <= "11101";
+			when s30 => state <= "11110";
 		end case;
     end process;
 	 
 	 current_base <= std_logic_vector(to_unsigned(base_count, 3));
 	 strikes <= std_logic_vector(to_unsigned(strike_count, 2));
-	 win <= '1' when current_state = s19 else '0';
-	 game_over <= '1' when current_state = s16 else '0';
+	 win <= '1' when current_state = s30 else '0';
+	 game_over <= '1' when current_state = s24 else '0';
 
 end behavior;
