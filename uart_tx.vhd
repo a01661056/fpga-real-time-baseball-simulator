@@ -18,6 +18,8 @@ architecture behavior of uart_tx is
 
   signal tx_state: tx_state_FSM := TX_IDLE;
   signal tx_data_latched: std_logic_vector(11 downto 0) := (others => '0');
+  signal send_sync: std_logic := '1';
+  signal tail_latched : std_logic_vector(3 downto 0) := "0000";
 
 begin
   process(baud_clk)
@@ -26,7 +28,15 @@ begin
       case tx_state is
 		
         when TX_IDLE =>
-			 tx_data_latched <= tx_data;
+			 if send_sync = '1' then
+				 tx_data_latched <= "111111111111";
+				 tail_latched <= "0000";
+				 send_sync <= '0';
+          else
+             tx_data_latched <= tx_data;
+				 tail_latched <= "1010";
+             send_sync <= '1';
+          end if;
           tx_state <= TX_START;
 
         when TX_START =>
@@ -93,8 +103,8 @@ begin
   end process;
 
   tx_serial <=
-    '1'        when tx_state = TX_IDLE  else
-    '0'        when (tx_state = TX_START or tx_state = TX_START2) else
+    '1' when tx_state = TX_IDLE  else
+    '0' when (tx_state = TX_START or tx_state = TX_START2) else
     tx_data_latched(0) when tx_state = TX_BIT0 else
     tx_data_latched(1) when tx_state = TX_BIT1 else
     tx_data_latched(2) when tx_state = TX_BIT2 else
@@ -107,10 +117,10 @@ begin
 	 tx_data_latched(9) when tx_state = TX_BIT9 else
 	 tx_data_latched(10) when tx_state = TX_BIT10 else
 	 tx_data_latched(11) when tx_state = TX_BIT11 else
-	 '0' when tx_state = TX_BIT12 else
-	 '0' when tx_state = TX_BIT13 else
-	 '0' when tx_state = TX_BIT14 else
-	 '0' when tx_state = TX_BIT15 else
+	 tail_latched(0) when tx_state = TX_BIT12 else
+	 tail_latched(1) when tx_state = TX_BIT13 else
+	 tail_latched(2) when tx_state = TX_BIT14 else
+	 tail_latched(3) when tx_state = TX_BIT15 else
     '1';
 
 end behavior;
