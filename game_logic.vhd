@@ -21,7 +21,7 @@ end game_logic;
 
 architecture behavior of game_logic is
 	type state_t is (s0,s1,s2,s3,s4,s5,s6,s7,s8,s9,s10,s11,s12,s13,s14,s15,
-						  s16,s17,s18,s19,s20,s21,s22, s23, s24, s25, s26, s27, s28, s29, s30);
+						  s16,s17,s18,s19,s20,s21,s22, s23, s24, s25, s26, s27, s28, s29, s30, s31);
 	
 	signal current_state: state_t := s0;
 	signal next_state: state_t := s0;
@@ -49,7 +49,7 @@ begin
 					state_done <= '1';
 				end if;
 			
-			when s25 | s26 | s27 | s28 | s29 =>
+			when s25 | s26 | s27 | s28 | s29 | s31 =>
 				if tick_counter >= anim_ticks - 1 then
 					state_done <= '1';
 				end if;
@@ -84,7 +84,7 @@ begin
 							tick_counter <= tick_counter + 1;
 						end if;
 			
-					when s25 | s26 | s27 | s28 | s29 =>
+					when s25 | s26 | s27 | s28 | s29 | s31 =>
 						if tick_counter < anim_ticks - 1 then
 							tick_counter <= tick_counter + 1;
 						end if;
@@ -267,7 +267,7 @@ begin
 					next_state <= s24;
 				else
 					next_strike_count <= strike_count + 1;
-					next_state <= s2;
+					next_state <= s31;
 				end if;
 				
 			when s24 =>
@@ -321,6 +321,11 @@ begin
 				if ready = '1' then
 					next_state <= s1;
 				end if;
+			
+			when s31 =>
+				if state_done = '1' then
+					next_state <= s2;
+				end if;
 		end case;
 	end process;
 	
@@ -358,6 +363,7 @@ begin
 			when s28 => state <= "11100";
 			when s29 => state <= "11101";
 			when s30 => state <= "11110";
+			when s31 => state <= "11111";
 		end case;
     end process;
 	 
