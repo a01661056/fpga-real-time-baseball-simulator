@@ -8,6 +8,9 @@ This project implements a single-player baseball game on the **Intel DE10-Lite**
 ## Technical Report
 [Read the final technical report (PDF)](./Technical%20Report%20Baseball%20Simulator.pdf)
 
+## State Design
+[Read the 31-state game design document (PDF)](./DLP%20SP%20States%20Description%2031%20States.pdf)
+
 The system combines:
 - A hardware game FSM (`game_logic.vhd`)
 - Laser/photoresistor swing detection (`swing_sensor.vhd` + ADC IP)
