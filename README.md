@@ -57,4 +57,4 @@ The FPGA sends framed game data including:
 Arduino validates frames and forwards clean CSV data to Processing.
 
 ## Team
-Final project by **Chip's Team**.
+Final project by **Ricardo Moran Avila**, **Joaquin Ruenes Hernandez**, and **Felipe Gutierrez Herrera**.
