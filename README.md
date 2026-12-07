@@ -95,8 +95,8 @@ The prototype is single-player and uses a fixed optical threshold. Improvements 
 
 ## Team and Attribution
 
-- **Ricardo Morán Ávila** — VHDL game logic, VGA timing and scoreboard rendering, FPGA UART transmission, top-level DE10-Lite integration, and co-development of the serial bridge.
-- **Joaquín Ruenes Hernández** — ADC and photoresistor implementation for swing detection, and clock changes.
-- **Felipe Gutiérrez Herrera** — [Processing visualization and gameplay animations](juego/), and co-development of the serial bridge.
+- **Ricardo Morán Ávila** - VHDL game logic, VGA timing and scoreboard rendering, FPGA UART transmission, top-level DE10-Lite integration, and co-development of the serial bridge.
+- **Joaquín Ruenes Hernández** - ADC and photoresistor implementation for swing detection, and clock changes.
+- **Felipe Gutiérrez Herrera** - [Processing visualization and gameplay animations](juego/), and co-development of the serial bridge.
 
 The team integrated and demonstrated the full system.
