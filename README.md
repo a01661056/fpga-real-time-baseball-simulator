@@ -23,9 +23,9 @@ The original design document covers 31 states. The checked-in source includes `s
 
 ## My Contributions
 
-- Implemented and debugged the VHDL game state machine, including pitch progression, input timing, and outcome transitions.
-- Developed the FPGA UART transmitter and integrated its game-state output with the Arduino serial bridge.
-- Integrated the game logic with the VGA and sensor interfaces and refined swing timing during system integration. Joaquín Ruenes Hernández contributed the working ADC and photoresistor implementation and clock changes.
+- Designed and implemented the VHDL game controller, including the Moore state machine, pitch progression, swing timing, and outcome transitions.
+- Developed the VGA timing and scoreboard renderer, FPGA UART transmitter, and top-level DE10-Lite integration.
+- Co-developed the serial bridge that carries game-state data from the DE10-Lite to Processing.
 
 ## System Architecture
 
@@ -95,4 +95,8 @@ The prototype is single-player and uses a fixed optical threshold. Improvements 
 
 ## Team and Attribution
 
-Developed by Ricardo Morán Ávila, Joaquín Ruenes Hernández, and Felipe Gutiérrez Herrera. Felipe developed the [Processing visualization and gameplay animations](juego/) driven by the game-state data from the Arduino serial bridge. The team integrated and demonstrated the full system.
+- **Ricardo Morán Ávila** — VHDL game logic, VGA timing and scoreboard rendering, FPGA UART transmission, top-level DE10-Lite integration, and co-development of the serial bridge.
+- **Joaquín Ruenes Hernández** — ADC and photoresistor implementation for swing detection, and clock changes.
+- **Felipe Gutiérrez Herrera** — [Processing visualization and gameplay animations](juego/), and co-development of the serial bridge.
+
+The team integrated and demonstrated the full system.
