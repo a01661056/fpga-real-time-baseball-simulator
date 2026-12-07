@@ -1,95 +1,98 @@
-# FPGA Real-Time Baseball Simulator (DE10-Lite, VHDL)
+# FPGA Real-Time Baseball Simulator
 
-A real-time hardware-implemented baseball game system built on the Intel DE10-Lite FPGA using VHDL. The project integrates a multi-state finite state machine (FSM), physical sensor input, VGA graphics rendering, and UART-based communication to external systems.
+A single-player baseball simulator implemented in VHDL on the Intel DE10-Lite, with optical swing input, hardware VGA rendering, and UART telemetry for a Processing visualization.
 
-## Key Contributions
+![Baseball simulator demonstration with VGA scoreboard and optical swing gate](assets/physical-setup.jpg)
 
-- Designed and implemented a 31-state Moore FSM for full game logic (pitch timing, hit window, strikes, outs, win/lose flow)
-- Developed real-time swing detection using a laser/photoresistor system with ADC-based signal processing
-- Implemented a custom UART transmitter in VHDL with manual baud-rate timing, framing, and synchronization
-- Integrated multiple clock domains for game logic, VGA rendering, UART communication, and sensor processing
-- Built a VGA rendering system (640x480 @ 60 Hz) for real-time scoreboard visualization
-- Debugged timing behavior and signal stability for real-time sensor-triggered events within strict timing constraints
+[Watch on YouTube](https://youtu.be/929npNA_GtU) · [Technical report (Spanish)](Technical%20Report%20Baseball%20Simulator.pdf) · [Original 31-state design](DLP%20SP%20States%20Description%2031%20States.pdf)
 
-## My Role
+## Project Overview
 
-My primary contribution focused on the hardware design and system integration aspects of the project. I was responsible for implementing and debugging the FSM-based game logic, developing the custom UART transmitter in VHDL, and handling timing challenges related to real-time sensor input.
+A player interrupts a laser beam with a physical bat. The FPGA samples a photoresistor through the board's ADC, evaluates the swing against the current pitch window, and either advances the runners or records a strike, foul, or out. It renders a local scoreboard and sends game state to a second visualization over a serial link.
 
-I coordinated multiple modules across different clock domains (game logic, VGA, UART, and sensor processing), ensuring correct timing, synchronization, and reliable data flow between subsystems.
+## Project Highlights
+
+| Area | Implementation |
+| --- | --- |
+| Game controller | Moore-style state machine with 32 enumerated states in the checked-in VHDL |
+| Display | 640 × 480 active pixels, nominal 60 Hz VGA |
+| Input | ADC thresholding and a pulse hold for short beam interruptions |
+| Telemetry | 9600-baud UART, validated by Arduino and translated to CSV for Processing |
+
+The original design document covers 31 states. The checked-in source includes `s31` for an additional branch and encodes `s0` through `s31` on a five-bit output.
+
+## My Contributions
+
+- Implemented and debugged the VHDL game state machine, including pitch progression, input timing, and outcome transitions.
+- Developed the FPGA UART transmitter and worked on integration with the Arduino and Processing serial path.
+- Integrated the game logic with the VGA and sensor interfaces and refined swing timing during system integration. Joaquín Ruenes Hernández contributed the working ADC and photoresistor implementation and clock changes.
 
 ## System Architecture
 
-- FPGA (DE10-Lite) running core game logic and video output
-- Moore FSM controlling full gameplay flow
-- Analog sensor input (photoresistor + laser) processed via ADC
-- UART communication pipeline (FPGA → Arduino → Processing)
-- VGA output for real-time scoreboard rendering
+| Stage | Responsibility |
+| --- | --- |
+| Laser, photoresistor and ADC | Convert the optical interruption to a digital, active-low swing input |
+| FPGA game logic | Advance pitches, base count, strikes, and game outcomes |
+| FPGA graphics | Generate VGA sync and render the scoreboard from game state |
+| UART bridge | Transmit packed game state, validate frames on Arduino, and forward CSV |
+| Processing sketch | Render a PC-side animation driven by the received state |
 
-This architecture demonstrates integration of digital design, real-time systems, and hardware-software communication.
+## Technology Stack
 
-## Demo Video
-[Watch the full project videoreport on YouTube](https://youtu.be/929npNA_GtU)
+| Area | Technologies |
+| --- | --- |
+| Digital design | Intel DE10-Lite, MAX 10, VHDL, Quartus Prime Lite, Platform Designer ADC IP |
+| Input and display | Laser, photoresistor, 12-bit ADC channel, VGA |
+| Serial bridge | FPGA UART, Arduino Uno R4 WiFi, Processing serial library |
 
-## Technical Report
-[Read the final technical report (PDF)](./Technical%20Report%20Baseball%20Simulator.pdf)
+## Technical Implementation
 
-## State Design
-[Read the 31-state game design document (PDF)](./DLP%20SP%20States%20Description%2031%20States.pdf)
+### Gameplay and clock domains
 
-The system combines:
-- A hardware game FSM (`game_logic.vhd`)
-- Laser/photoresistor swing detection (`swing_sensor.vhd` + ADC IP)
-- VGA scoreboard rendering at **640x480 @ 60 Hz**
-- UART telemetry to Arduino and Processing
+[`game_logic.vhd`](game_logic.vhd) implements state and timing logic for ready, pitch approach, swing evaluation, runner movement, and terminal outcomes. Outputs include current base, strike count, and win and game-over flags. The top level derives separate clocks for the game, VGA, and UART from the board clock. The ADC uses the board's 10 MHz input. A falling threshold crossing loads a one-million-cycle hold counter in [`swing_sensor.vhd`](swing_sensor.vhd), so a brief interruption remains visible to the slower game logic.
 
-## Main Features
-- Real-time swing detection from a physical sensor
-- Moore-style state machine for pitch timing, hit window, strikes, outs, and win/lose flow
-- VGA scoreboard with bases, strikes, out indicator, team labels, and game status
-- Serial data stream (FPGA -> Arduino -> Processing) for external animations/UI
+The top level directly connects game state to the renderer and UART. The sensor pulse hold addresses short-event visibility. The published top level has no explicit synchronizer or atomic multibit transfer at those crossings, so the source does not establish CDC sign-off.
 
-## Repository Structure
-- `baseball_integration.vhd`: Top-level integration (game logic + VGA + UART + sensor)
-- `game_logic.vhd`: Core baseball FSM (`s0` to `s30`)
-- `swing_sensor.vhd`: ADC-based thresholding and digital swing output
-- `uart_tx.vhd`: UART transmitter with sync/payload framing
-- `vga_sync.vhd`: VGA timing generator
-- `vga_renderer.vhd`: Scoreboard graphics renderer
-- `frequency.vhd`: Clock divider module
-- `ADC/`: Quartus-generated ADC IP files
-- `arduino/arduino.ino`: Arduino bridge/parser for UART frames
-- `juego/`: Processing sketch and animation assets
+### Rendering and telemetry
 
-## Hardware/Software Stack
-- FPGA board: **DE10-Lite**
-- HDL: **VHDL** (Quartus Prime)
-- External sensor: photoresistor + laser beam (swing interruption)
-- PC visualization: Processing (serial input)
-- Optional bridge: Arduino Uno R4 WiFi (UART to USB)
+The VGA counters use an 800 × 525 total raster and a 25 MHz pixel clock, giving approximately 59.5 Hz with a 640 × 480 active area. [`vga_renderer.vhd`](vga_renderer.vhd) draws state-dependent scoreboard elements from pixel coordinates. The UART uses two sync bytes, `FF 0F`, followed by two payload bytes. The high nibble of the final byte carries the `A` marker. The remaining 12 bits encode state, base, strikes, win, and game over. The [Arduino bridge](arduino/arduino.ino) checks framing before emitting CSV to [Processing](juego/).
 
-## Build & Run (Quartus)
-1. Open `baseball_integration.qpf` in Quartus.
-2. Compile the project.
-3. Program the DE10-Lite.
-4. Connect:
-   - VGA monitor
-   - Swing sensor hardware
-   - UART TX pin to Arduino RX (if using Processing pipeline)
-5. Run Arduino sketch and Processing sketch for external UI.
+<table>
+  <tr><th>Scoreboard and gameplay</th><th>Simulation evidence</th></tr>
+  <tr>
+    <td width="50%"><img src="assets/gameplay-display.jpg" alt="VGA scoreboard with a runner indicated on the base diamond"></td>
+    <td width="50%"><img src="assets/game-logic-waveform.jpg" alt="Original game-logic waveform showing a simulated strikeout"></td>
+  </tr>
+</table>
 
-## UART Data
-The FPGA sends framed game data including:
-- state
-- current base
-- strikes
-- win flag
-- game over flag
+## Build and Run
 
-Arduino validates frames and forwards clean CSV data to Processing.
+1. Open [`baseball_integration.qpf`](baseball_integration.qpf) with the DE10-Lite-compatible Quartus Prime Lite toolchain. The project records version 25.1std.0 and targets `10M50DAF484C7G`.
+2. Compile the checked-in project. The QSF includes device assignments, VHDL sources, and the ADC QIP. Keep its paths relative to the project root.
+3. Program the DE10-Lite and connect the VGA display and optical sensor using the documented wiring.
+4. For the PC visualization, connect FPGA UART TX to the Arduino hardware UART with a common ground. Load the bridge and open the Processing sketch with its bundled data assets.
 
-## Team
+## Functional Validation
 
-Developed collaboratively by:
-- Ricardo Morán Ávila
-- Joaquín Ruenes Hernández
-- Felipe Gutiérrez Herrera
+The original video and report show waveform simulations and physical plays including strikeout, flyout, foul, single, double, home run, and win/loss outcomes. The project report documents functional behavior. The VHDL sources were analyzed with NVC, and the game, VGA, clock-divider, and UART entities were elaborated. It does not report a measured input-to-display latency or hardware timing margin.
+
+## Engineering Challenges and Trade-offs
+
+A physical swing can be shorter than a game tick. The pulse hold makes the interruption observable while a longer level can span more than one tick. Separate rates fit VGA timing, serial transmission, and human interaction. A reusable implementation would synchronize single-bit crossings explicitly and transfer each multibit game snapshot coherently.
+
+## Limitations and Future Work
+
+The prototype is single-player and uses a fixed optical threshold. Improvements could include configurable threshold calibration, explicit CDC handling, and expanded game or multiplayer logic.
+
+## Repository Guide
+
+| Path | Contents |
+| --- | --- |
+| Root VHDL, QPF, and QSF | Game logic, sensor interface, timing, VGA, UART, and board project |
+| [ADC](ADC/) | Generated Intel ADC IP required by the Quartus project |
+| [arduino](arduino/), [juego](juego/) | Serial bridge and Processing visualization |
+| [assets](assets/) | Cropped original demonstration and simulation evidence |
+
+## Team and Attribution
+
+Developed by Ricardo Morán Ávila, Joaquín Ruenes Hernández, and Felipe Gutiérrez Herrera. Individual claims above follow the project documentation and Git history. The gameplay demonstration and full integration were team work.
